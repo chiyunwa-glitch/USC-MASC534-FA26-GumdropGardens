@@ -32,53 +32,39 @@ In **Electrons**, the app renders SE, BSE, and EDS-like views from a generated s
 
 ### Electron range and beam resolution
 
-The code estimates electron range with a Kanaya–Okayama-type expression [1, 2]:
+The code estimates electron range with a Kanaya–Okayama-type expression [1, 2].
 
-$$
-R = 0.0276\,\frac{A E^{1.67}}{Z^{0.889}\rho},
-\tag{1}
-$$
+> **(1)** R = 0.0276 × A × E<sup>1.67</sup> ÷ (Z<sup>0.889</sup> × ρ)
 
 where R is in micrometers, A is mean atomic weight, E is beam energy in keV, Z is mean atomic number, and ρ is density in g cm⁻³. The code uses exponent 1.67 at every displayed energy, including 1 kV. The cited derivation covers 10–1000 keV, so the 1 kV output extrapolates below that range and should be treated as less reliable. The app estimates composition from the recipe, uses A ≈ 1.99 Z for a light-element material, and adjusts a sucrose-based density for modeled porosity. This treats the gummy as a homogeneous effective material; it does not represent distinct fat, air, sugar, and gel phases.
 
 The model estimates geometric, spherical-aberration, diffraction, and chromatic contributions to probe diameter and combines them as
 
-$$
-d_p^2=d_g^2+d_s^2+d_d^2+d_c^2.
-\tag{2}
-$$
+> **(2)** d<sub>p</sub><sup>2</sup> = d<sub>g</sub><sup>2</sup> + d<sub>s</sub><sup>2</sup> + d<sub>d</sub><sup>2</sup> + d<sub>c</sub><sup>2</sup>
 
 Equation (2) combines four contributions to probe diameter: source size, spherical aberration, diffraction, and chromatic aberration. The equation lists the contributions in that order. All diameters are reported in nanometers. The model assumes a Schottky electron source and a non-immersion lens with spherical and chromatic aberration coefficients equal to half the working distance.
 
 The app estimates the smallest resolvable feature as
 
-$$
-d_{\mathrm{eff}}=\max\!\left(2p,\sqrt{d_p^2+b^2}\right),\qquad
-b=\begin{cases}
-20\,\mathrm{nm} & \text{SE},\\
-R_{\mathrm{nm}}/2 & \text{BSE},\\
-R_{\mathrm{nm}} & \text{EDS-like}.
-\end{cases}
-\tag{3}
-$$
+> **(3)** d<sub>eff</sub> = max(2p, √(d<sub>p</sub><sup>2</sup> + b<sup>2</sup>))
+
+| Detector | Blur term b |
+|---|---|
+| SE | 20 nm |
+| BSE | R<sub>nm</sub> ÷ 2 |
+| EDS-like | R<sub>nm</sub> |
 
 In Eq. (3), b is the detector-dependent blur term in nanometers. Convert the electron range from Eq. (1) to nanometers before using it in this term. To find the pixel spacing p in nanometers, divide the 5,000 nm field width by the number of pixels per side. The detector blur terms and two-pixel sampling floor are approximations used by the simulator.
 
 The backscatter coefficient η is the modeled fraction of incident electrons that backscatter. The polynomial [2, 30] uses the recipe’s effective atomic number Z for the candy.
 
-$$
-\eta=-0.0254+0.016Z-1.86\times10^{-4}Z^2+8.3\times10^{-7}Z^3.
-\tag{4}
-$$
+> **(4)** η = −0.0254 + 0.016Z − (1.86 × 10<sup>−4</sup>)Z<sup>2</sup> + (8.3 × 10<sup>−7</sup>)Z<sup>3</sup>
 
 The app uses the same polynomial at every beam energy. The formula contains no beam-energy or tilt term.
 
 For counting statistics, the app estimates incident electrons per pixel as n = I × t ÷ e, where I is beam current in amperes, t is dwell time in seconds, and e is the elementary charge. With an assumed detection efficiency ε, the expected detected events are N = n × ε. The displayed Rose-criterion contrast threshold is
 
-$$
-C_{\min}=\frac{5}{\sqrt{N}}.
-\tag{5}
-$$
+> **(5)** C<sub>min</sub> = 5 ÷ √N
 
 Cₘᵢₙ is the minimum contrast expressed as a fraction. The app multiplies it by 100 to display a percentage. To estimate the number of detected events, the model assumes a detection efficiency of 50% for SE, 30% of the backscatter coefficient η for BSE, and 0.01% for the EDS-like carbon signal. The Rose criterion provides an approximate threshold for feature visibility [31].
 
@@ -86,11 +72,8 @@ Cₘᵢₙ is the minimum contrast expressed as a fraction. The app multiplies i
 
 The simulator estimates an effective gelatin concentration using gelatin mass, Bloom strength, and a time/temperature/pH degradation factor. Its stated model is
 
-$$
-c=c_0\left(\frac{\mathrm{Bloom}}{200}\right)e^{-kt},\qquad
-k=2\times10^{-3}e^{0.1(T-100)}10^{0.5(5-\mathrm{pH})}\;\mathrm{min}^{-1},
-\tag{6}
-$$
+> **(6)** c = c<sub>0</sub> × (Bloom ÷ 200) × e<sup>−kt</sup>  
+> k = (2 × 10<sup>−3</sup>) × e<sup>0.1(T − 100)</sup> × 10<sup>0.5(5 − pH)</sup> min<sup>−1</sup>
 
 In Eq. (6), the app estimates baseline gelatin concentration c₀ by dividing 88% of the added gelatin mass by the estimated final batch mass and expressing the result as a weight percentage. It then applies the Bloom and heat degradation adjustments to obtain the effective concentration c. T is the cooking temperature in °C, t is the hold time in minutes, and k is the degradation rate in min⁻¹. The rate model uses illustrative constants and still needs validation against gummy measurements.
 
