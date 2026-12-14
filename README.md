@@ -2,7 +2,7 @@
 
 **USC MASC 534 – Materials Characterization, Fall 2026**  
 **Repository:** [USC-MASC534-FA26-GumdropGardens](https://github.com/chiyunwa-glitch/USC-MASC534-FA26-GumdropGardens)  
-**Walkthrough video:** [Watch the 10-minute walkthrough](https://drive.google.com/file/d/1orloHl4nYSICknfiQeFWzr4XfUH6Fxr4/view?usp=drive_link)  
+**Walkthrough video:** [Watch the 10-minute walkthrough](https://drive.google.com/file/d/1TRxzjQPiP_aR_33gxZ04-lA4i2AguKdd/view?usp=sharing)  
 **Play:** [Gumdrop Gardens Candy Factory](https://chiyunwa-glitch.github.io/USC-MASC534-FA26-GumdropGardens/)
 
 | Team member | GitHub username | Main contributions |
